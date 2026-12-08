@@ -943,10 +943,13 @@ module Cask
         return true if comparisons.all?(-1)
       end
 
-      # An exact match with the recorded short version and build identifies the cask's version scheme.
+      # An app still reporting the versions recorded at installation, or an exact match with the
+      # recorded short version and build, identifies the cask's version scheme.
       recorded_short_version, recorded_build = installed_version.split(",")
-      if recorded_build && recorded_short_version == installed_short_version &&
-         [raw_bundle_version, installed_bundle_version].include?(recorded_build)
+      if tab.source.values_at("bundle_short_version", "bundle_version") ==
+         [installed_cask.bundle_short_version, installed_cask.bundle_long_version] ||
+         (recorded_build && recorded_short_version == installed_short_version &&
+          [raw_bundle_version, installed_bundle_version].include?(recorded_build))
         return Version.new(installed_version) < Version.new(version)
       end
 
